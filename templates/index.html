@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="AI Customer Support Ticket Copilot"
+    >
+
+    <title>
+        New Ticket | Support Copilot
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="top-navigation">
+        <div class="navigation-container">
+            <a
+                href="{{ url_for('home') }}"
+                class="brand"
+            >
+                Support Copilot
+            </a>
+
+            <nav class="navigation-links">
+                <a
+                    href="{{ url_for('home') }}"
+                    class="active"
+                >
+                    New Ticket
+                </a>
+
+                <a href="{{ url_for('ticket_dashboard') }}">
+                    Tickets
+                </a>
+
+                <a href="{{ url_for('knowledge_base') }}">
+                    Knowledge Base
+                </a>
+
+                <a href="{{ url_for('analytics_dashboard') }}">
+                    Analytics
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+        {% if success_message %}
+            <div class="alert success-alert">
+                <strong>
+                    Success
+                </strong>
+
+                <span>
+                    {{ success_message }}
+                </span>
+            </div>
+        {% endif %}
+
+        {% if database_error %}
+            <div class="alert error-alert">
+                <strong>
+                    Error
+                </strong>
+
+                <span>
+                    {{ database_error }}
+                </span>
+            </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div
+                        class="alert {% if category == 'success' %}success-alert{% else %}error-alert{% endif %}"
+                    >
+                        <strong>
+                            {% if category == "success" %}
+                                Success
+                            {% else %}
+                                Error
+                            {% endif %}
+                        </strong>
+
+                        <span>
+                            {{ message }}
+                        </span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-header landing-header">
+            <div>
+                <span class="section-label">
+                    AI support operations
+                </span>
+
+                <h1>
+                    Customer support ticket copilot
+                </h1>
+
+                <p>
+                    Capture customer issues, analyse urgency,
+                    calculate priority, retrieve documentation
+                    and generate grounded support responses.
+                </p>
+            </div>
+
+            <div class="dashboard-header-actions">
+                <a
+                    href="{{ url_for('ticket_dashboard') }}"
+                    class="secondary-link-button"
+                >
+                    View tickets
+                </a>
+
+                <a
+                    href="{{ url_for('knowledge_base') }}"
+                    class="primary-button"
+                >
+                    Manage knowledge
+                </a>
+            </div>
+        </section>
+
+        <section class="feature-summary-grid">
+            <article class="feature-summary-card">
+                <span class="feature-number">
+                    01
+                </span>
+
+                <h2>
+                    Capture
+                </h2>
+
+                <p>
+                    Record the customer, product,
+                    contact method and complete issue details.
+                </p>
+            </article>
+
+            <article class="feature-summary-card">
+                <span class="feature-number">
+                    02
+                </span>
+
+                <h2>
+                    Analyse
+                </h2>
+
+                <p>
+                    Classify the request and analyse
+                    customer sentiment and urgency.
+                </p>
+            </article>
+
+            <article class="feature-summary-card">
+                <span class="feature-number">
+                    03
+                </span>
+
+                <h2>
+                    Prioritise
+                </h2>
+
+                <p>
+                    Calculate a transparent priority score
+                    using category, urgency and sentiment.
+                </p>
+            </article>
+
+            <article class="feature-summary-card">
+                <span class="feature-number">
+                    04
+                </span>
+
+                <h2>
+                    Respond
+                </h2>
+
+                <p>
+                    Retrieve relevant documentation and
+                    generate a grounded customer response.
+                </p>
+            </article>
+        </section>
+
+        <section class="application-layout">
+            <article class="application-card ticket-form-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Create request
+                        </span>
+
+                        <h2>
+                            Submit a support ticket
+                        </h2>
+
+                        <p class="section-description">
+                            Enter the customer and issue information.
+                            Required fields are marked with an asterisk.
+                        </p>
+                    </div>
+
+                    <span class="form-status-badge">
+                        New ticket
+                    </span>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('home') }}"
+                    class="ticket-form"
+                    novalidate
+                >
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="customer_name">
+                                Customer name
+                                <span aria-hidden="true">
+                                    *
+                                </span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="customer_name"
+                                name="customer_name"
+                                value="{{ form_data.customer_name }}"
+                                maxlength="100"
+                                autocomplete="name"
+                                placeholder="For example, Priya Sharma"
+                                class="{% if errors.customer_name %}input-error{% endif %}"
+                                aria-invalid="{% if errors.customer_name %}true{% else %}false{% endif %}"
+                                {% if errors.customer_name %}
+                                    aria-describedby="customer_name_error"
+                                {% endif %}
+                                required
+                            >
+
+                            {% if errors.customer_name %}
+                                <span
+                                    id="customer_name_error"
+                                    class="field-error"
+                                >
+                                    {{ errors.customer_name }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="customer_email">
+                                Customer email
+                                <span aria-hidden="true">
+                                    *
+                                </span>
+                            </label>
+
+                            <input
+                                type="email"
+                                id="customer_email"
+                                name="customer_email"
+                                value="{{ form_data.customer_email }}"
+                                maxlength="254"
+                                autocomplete="email"
+                                placeholder="customer@example.com"
+                                class="{% if errors.customer_email %}input-error{% endif %}"
+                                aria-invalid="{% if errors.customer_email %}true{% else %}false{% endif %}"
+                                {% if errors.customer_email %}
+                                    aria-describedby="customer_email_error"
+                                {% endif %}
+                                required
+                            >
+
+                            {% if errors.customer_email %}
+                                <span
+                                    id="customer_email_error"
+                                    class="field-error"
+                                >
+                                    {{ errors.customer_email }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group form-group-full">
+                            <label for="subject">
+                                Ticket subject
+                                <span aria-hidden="true">
+                                    *
+                                </span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="subject"
+                                name="subject"
+                                value="{{ form_data.subject }}"
+                                maxlength="150"
+                                placeholder="Briefly describe the customer issue"
+                                class="{% if errors.subject %}input-error{% endif %}"
+                                aria-invalid="{% if errors.subject %}true{% else %}false{% endif %}"
+                                {% if errors.subject %}
+                                    aria-describedby="subject_error"
+                                {% endif %}
+                                required
+                            >
+
+                            {% if errors.subject %}
+                                <span
+                                    id="subject_error"
+                                    class="field-error"
+                                >
+                                    {{ errors.subject }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product">
+                                Product or service
+                                <span aria-hidden="true">
+                                    *
+                                </span>
+                            </label>
+
+                            <select
+                                id="product"
+                                name="product"
+                                class="{% if errors.product %}input-error{% endif %}"
+                                aria-invalid="{% if errors.product %}true{% else %}false{% endif %}"
+                                {% if errors.product %}
+                                    aria-describedby="product_error"
+                                {% endif %}
+                                required
+                            >
+                                <option value="">
+                                    Select a product or service
+                                </option>
+
+                                {% for product in product_options %}
+                                    <option
+                                        value="{{ product }}"
+                                        {% if form_data.product == product %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ product }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            {% if errors.product %}
+                                <span
+                                    id="product_error"
+                                    class="field-error"
+                                >
+                                    {{ errors.product }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="contact_method">
+                                Preferred contact method
+                                <span aria-hidden="true">
+                                    *
+                                </span>
+                            </label>
+
+                            <select
+                                id="contact_method"
+                                name="contact_method"
+                                class="{% if errors.contact_method %}input-error{% endif %}"
+                                aria-invalid="{% if errors.contact_method %}true{% else %}false{% endif %}"
+                                {% if errors.contact_method %}
+                                    aria-describedby="contact_method_error"
+                                {% endif %}
+                                required
+                            >
+                                {% for method in contact_methods %}
+                                    <option
+                                        value="{{ method }}"
+                                        {% if form_data.contact_method == method %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ method }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                            {% if errors.contact_method %}
+                                <span
+                                    id="contact_method_error"
+                                    class="field-error"
+                                >
+                                    {{ errors.contact_method }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group form-group-full">
+                            <div class="textarea-label-row">
+                                <label for="description">
+                                    Issue description
+                                    <span aria-hidden="true">
+                                        *
+                                    </span>
+                                </label>
+
+                                <span
+                                    id="description_counter"
+                                    class="character-counter"
+                                >
+                                    {{ form_data.description|length }}/5000
+                                </span>
+                            </div>
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="9"
+                                minlength="20"
+                                maxlength="5000"
+                                placeholder="Explain what happened, when it started, what the customer expected and any steps already attempted."
+                                class="{% if errors.description %}input-error{% endif %}"
+                                aria-invalid="{% if errors.description %}true{% else %}false{% endif %}"
+                                {% if errors.description %}
+                                    aria-describedby="description_error"
+                                {% endif %}
+                                required
+                            >{{ form_data.description }}</textarea>
+
+                            {% if errors.description %}
+                                <span
+                                    id="description_error"
+                                    class="field-error"
+                                >
+                                    {{ errors.description }}
+                                </span>
+                            {% else %}
+                                <span class="field-help">
+                                    Provide at least 20 characters so the
+                                    AI analysis has enough context.
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button
+                            type="reset"
+                            class="secondary-button"
+                            id="clear_ticket_form"
+                        >
+                            Clear form
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            Submit ticket
+                        </button>
+                    </div>
+                </form>
+            </article>
+
+            <aside class="application-sidebar">
+                <section class="application-card process-card">
+                    <span class="section-label">
+                        Processing workflow
+                    </span>
+
+                    <h2>
+                        What happens next?
+                    </h2>
+
+                    <ol class="process-list">
+                        <li>
+                            <span class="process-step-number">
+                                1
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Ticket saved
+                                </strong>
+
+                                <p>
+                                    The request is stored securely
+                                    in the application database.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="process-step-number">
+                                2
+                            </span>
+
+                            <div>
+                                <strong>
+                                    AI analysis
+                                </strong>
+
+                                <p>
+                                    The ticket can be classified and
+                                    analysed for sentiment and urgency.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="process-step-number">
+                                3
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Priority calculated
+                                </strong>
+
+                                <p>
+                                    A transparent score helps agents
+                                    focus on the most urgent requests.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="process-step-number">
+                                4
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Knowledge retrieved
+                                </strong>
+
+                                <p>
+                                    Relevant support documentation is
+                                    found using semantic search.
+                                </p>
+                            </div>
+                        </li>
+
+                        <li>
+                            <span class="process-step-number">
+                                5
+                            </span>
+
+                            <div>
+                                <strong>
+                                    Response generated
+                                </strong>
+
+                                <p>
+                                    The agent receives a grounded,
+                                    editable customer response.
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="application-card quick-links-card">
+                    <span class="section-label">
+                        Quick access
+                    </span>
+
+                    <h2>
+                        Support workspace
+                    </h2>
+
+                    <div class="quick-link-list">
+                        <a
+                            href="{{ url_for('ticket_dashboard') }}"
+                            class="quick-link-card"
+                        >
+                            <div>
+                                <strong>
+                                    Ticket dashboard
+                                </strong>
+
+                                <span>
+                                    Search, filter and export tickets
+                                </span>
+                            </div>
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+                        </a>
+
+                        <a
+                            href="{{ url_for('knowledge_base') }}"
+                            class="quick-link-card"
+                        >
+                            <div>
+                                <strong>
+                                    Knowledge base
+                                </strong>
+
+                                <span>
+                                    Upload and index support documents
+                                </span>
+                            </div>
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+                        </a>
+
+                        <a
+                            href="{{ url_for('analytics_dashboard') }}"
+                            class="quick-link-card"
+                        >
+                            <div>
+                                <strong>
+                                    Analytics
+                                </strong>
+
+                                <span>
+                                    Review ticket and agent performance
+                                </span>
+                            </div>
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+                        </a>
+
+                        <a
+                            href="{{ url_for('api_health') }}"
+                            class="quick-link-card"
+                        >
+                            <div>
+                                <strong>
+                                    API health
+                                </strong>
+
+                                <span>
+                                    Check database and vector-store status
+                                </span>
+                            </div>
+
+                            <span aria-hidden="true">
+                                →
+                            </span>
+                        </a>
+                    </div>
+                </section>
+            </aside>
+        </section>
+
+        {% if submitted_ticket %}
+            <section class="application-card submitted-ticket-card">
+                <div class="submitted-ticket-heading">
+                    <div>
+                        <span class="section-label">
+                            Ticket created
+                        </span>
+
+                        <h2>
+                            Ticket #{{ submitted_ticket.id }}
+                        </h2>
+
+                        <p>
+                            The ticket has been saved and is ready
+                            for AI analysis and agent review.
+                        </p>
+                    </div>
+
+                    <div class="ticket-header-badges">
+                        <span class="status-badge">
+                            {{ submitted_ticket.status }}
+                        </span>
+
+                        <span class="priority-badge priority-unassigned">
+                            {{ submitted_ticket.priority }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="submitted-ticket-grid">
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Customer
+                        </span>
+
+                        <strong>
+                            {{ submitted_ticket.customer_name }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Email
+                        </span>
+
+                        <strong>
+                            {{ submitted_ticket.customer_email }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Product
+                        </span>
+
+                        <strong>
+                            {{ submitted_ticket.product }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Contact method
+                        </span>
+
+                        <strong>
+                            {{ submitted_ticket.contact_method }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="submitted-ticket-subject">
+                    <span class="detail-label">
+                        Subject
+                    </span>
+
+                    <strong>
+                        {{ submitted_ticket.subject }}
+                    </strong>
+                </div>
+
+                <div class="submitted-ticket-actions">
+                    <a
+                        href="{{ url_for(
+                            'ticket_detail',
+                            ticket_id=submitted_ticket.id
+                        ) }}"
+                        class="primary-button"
+                    >
+                        Open ticket
+                    </a>
+
+                    <a
+                        href="{{ url_for('ticket_dashboard') }}"
+                        class="secondary-link-button"
+                    >
+                        View all tickets
+                    </a>
+                </div>
+            </section>
+        {% endif %}
+    </main>
+
+    <footer class="page-footer">
+        <p>
+            AI Customer Support Ticket Copilot
+        </p>
+
+        <div class="footer-links">
+            <a href="{{ url_for('health_check') }}">
+                Health
+            </a>
+
+            <a href="{{ url_for('api_health') }}">
+                API
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        const descriptionField = document.getElementById(
+            "description"
+        );
+
+        const descriptionCounter = document.getElementById(
+            "description_counter"
+        );
+
+        const clearButton = document.getElementById(
+            "clear_ticket_form"
+        );
+
+        function updateDescriptionCounter() {
+            if (
+                !descriptionField
+                || !descriptionCounter
+            ) {
+                return;
+            }
+
+            descriptionCounter.textContent = (
+                descriptionField.value.length
+                + "/5000"
+            );
+        }
+
+        if (descriptionField) {
+            descriptionField.addEventListener(
+                "input",
+                updateDescriptionCounter
+            );
+
+            updateDescriptionCounter();
+        }
+
+        if (clearButton) {
+            clearButton.addEventListener(
+                "click",
+                function () {
+                    window.setTimeout(
+                        updateDescriptionCounter,
+                        0
+                    );
+                }
+            );
+        }
+    </script>
+</body>
+</html>

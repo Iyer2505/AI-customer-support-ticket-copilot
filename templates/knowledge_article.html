@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ article.title }} | Support Copilot
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="top-navigation">
+        <div class="navigation-container">
+            <a
+                href="{{ url_for('home') }}"
+                class="brand"
+            >
+                Support Copilot
+            </a>
+
+            <nav class="navigation-links">
+                <a href="{{ url_for('home') }}">
+                    New Ticket
+                </a>
+
+                <a href="{{ url_for('ticket_dashboard') }}">
+                    Tickets
+                </a>
+
+                <a
+                    href="{{ url_for('knowledge_base') }}"
+                    class="active"
+                >
+                    Knowledge Base
+                </a>
+
+                <a href="#">
+                    Analytics
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <a
+            href="{{ url_for('knowledge_base') }}"
+            class="back-link"
+        >
+            ← Back to knowledge base
+        </a>
+
+        <section class="application-card knowledge-detail-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        Knowledge article #{{ article.id }}
+                    </span>
+
+                    <h1>
+                        {{ article.title }}
+                    </h1>
+
+                    <p class="section-description">
+                        {{ article.original_filename }}
+                    </p>
+                </div>
+
+                <span class="file-type-badge">
+                    {{ article.file_type }}
+                </span>
+            </div>
+
+            <div class="knowledge-detail-meta">
+                <span>
+                    {{ article.word_count }} words
+                </span>
+
+                <span>
+                    Uploaded {{ article.created_at }}
+                </span>
+            </div>
+
+            <div class="knowledge-index-status detail-index-status">
+                {% if article.indexed_at %}
+                    <span class="indexed-badge">
+                        Indexed
+                    </span>
+
+                    <span>
+                        {{ article.chunk_count }}
+                        searchable chunk(s)
+                    </span>
+
+                    <span>
+                        Indexed {{ article.indexed_at }}
+                    </span>
+                {% else %}
+                    <span class="not-indexed-badge">
+                        Not indexed
+                    </span>
+                {% endif %}
+            </div>
+
+            <div class="knowledge-document-content">
+                {{ article.content }}
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        <p>
+            AI Customer Support Ticket Copilot
+        </p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% if ticket %}
+            Ticket #{{ ticket.id }} | Support Copilot
+        {% else %}
+            Page Not Found | Support Copilot
+        {% endif %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="top-navigation">
+        <div class="navigation-container">
+            <a
+                href="{{ url_for('home') }}"
+                class="brand"
+            >
+                Support Copilot
+            </a>
+
+            <nav class="navigation-links">
+                <a href="{{ url_for('home') }}">
+                    New Ticket
+                </a>
+
+                <a
+                    href="{{ url_for('ticket_dashboard') }}"
+                    class="active"
+                >
+                    Tickets
+                </a>
+
+                <a href="{{ url_for('knowledge_base') }}">
+                    Knowledge Base
+                </a>
+
+                <a href="{{ url_for('analytics_dashboard') }}">
+                    Analytics
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div
+                        class="alert {% if category == 'success' %}success-alert{% else %}error-alert{% endif %}"
+                    >
+                        <strong>
+                            {% if category == "success" %}
+                                Success
+                            {% else %}
+                                Error
+                            {% endif %}
+                        </strong>
+
+                        <span>
+                            {{ message }}
+                        </span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if ticket %}
+            <a
+                href="{{ url_for('ticket_dashboard') }}"
+                class="back-link"
+            >
+                ← Back to tickets
+            </a>
+
+            <section class="dashboard-header">
+                <div>
+                    <span class="section-label">
+                        Support ticket #{{ ticket.id }}
+                    </span>
+
+                    <h1>
+                        {{ ticket.subject }}
+                    </h1>
+
+                    <p>
+                        Submitted by {{ ticket.customer_name }}
+                        on {{ ticket.created_at }}
+                    </p>
+                </div>
+
+                <div class="ticket-header-badges">
+                    <span class="status-badge">
+                        {{ ticket.status }}
+                    </span>
+
+                    <span
+                        class="priority-badge priority-{{ ticket.priority|lower }}"
+                    >
+                        {{ ticket.priority }}
+                    </span>
+                </div>
+            </section>
+
+            <section class="application-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Customer request
+                        </span>
+
+                        <h2>
+                            Ticket details
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="ticket-detail-grid">
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Customer
+                        </span>
+
+                        <strong>
+                            {{ ticket.customer_name }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Email
+                        </span>
+
+                        <a href="mailto:{{ ticket.customer_email }}">
+                            {{ ticket.customer_email }}
+                        </a>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Product
+                        </span>
+
+                        <strong>
+                            {{ ticket.product }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Preferred contact
+                        </span>
+
+                        <strong>
+                            {{ ticket.contact_method }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Status
+                        </span>
+
+                        <strong>
+                            {{ ticket.status }}
+                        </strong>
+                    </div>
+
+                    <div class="detail-field">
+                        <span class="detail-label">
+                            Assigned agent
+                        </span>
+
+                        <strong>
+                            {{ ticket.assigned_agent or "Unassigned" }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="ticket-description-section">
+                    <span class="detail-label">
+                        Customer description
+                    </span>
+
+                    <div class="ticket-description">
+                        {{ ticket.description }}
+                    </div>
+                </div>
+            </section>
+
+            <section class="application-card analysis-card">
+                <div class="analysis-heading">
+                    <div>
+                        <span class="section-label">
+                            AI classification
+                        </span>
+
+                        <h2>
+                            Ticket category
+                        </h2>
+
+                        <p class="section-description">
+                            Classify the support request using
+                            the ticket subject, description and product.
+                        </p>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'classify_support_ticket',
+                            ticket_id=ticket.id
+                        ) }}"
+                    >
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            {% if ticket.category %}
+                                Reclassify ticket
+                            {% else %}
+                                Classify ticket
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                {% if ticket.category %}
+                    <div class="analysis-result-grid">
+                        <article class="analysis-result-card">
+                            <span class="analysis-result-label">
+                                Category
+                            </span>
+
+                            <strong>
+                                {{ ticket.category }}
+                            </strong>
+                        </article>
+
+                        <article class="analysis-result-card">
+                            <span class="analysis-result-label">
+                                Confidence
+                            </span>
+
+                            <strong>
+                                {% if ticket.category_confidence is not none %}
+                                    {{ (
+                                        ticket.category_confidence * 100
+                                    )|round(1) }}%
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </strong>
+                        </article>
+                    </div>
+
+                    {% if ticket.category_reason %}
+                        <div class="analysis-reason">
+                            <span class="analysis-result-label">
+                                AI reasoning
+                            </span>
+
+                            <p>
+                                {{ ticket.category_reason }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                {% else %}
+                    <div class="analysis-empty-state">
+                        <p>
+                            This ticket has not been classified yet.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="application-card analysis-card">
+                <div class="analysis-heading">
+                    <div>
+                        <span class="section-label">
+                            Customer tone
+                        </span>
+
+                        <h2>
+                            Sentiment and urgency
+                        </h2>
+
+                        <p class="section-description">
+                            Analyse the customer's emotional tone
+                            and how urgently the issue should be handled.
+                        </p>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'analyse_support_ticket_sentiment',
+                            ticket_id=ticket.id
+                        ) }}"
+                    >
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            {% if ticket.sentiment or ticket.urgency %}
+                                Analyse again
+                            {% else %}
+                                Analyse sentiment
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                {% if ticket.sentiment or ticket.urgency %}
+                    <div class="analysis-result-grid">
+                        <article class="analysis-result-card">
+                            <span class="analysis-result-label">
+                                Sentiment
+                            </span>
+
+                            <strong>
+                                {{ ticket.sentiment or "Not available" }}
+                            </strong>
+
+                            {% if ticket.sentiment_confidence is not none %}
+                                <span class="analysis-confidence">
+                                    {{ (
+                                        ticket.sentiment_confidence * 100
+                                    )|round(1) }}% confidence
+                                </span>
+                            {% endif %}
+                        </article>
+
+                        <article class="analysis-result-card">
+                            <span class="analysis-result-label">
+                                Urgency
+                            </span>
+
+                            <strong>
+                                {{ ticket.urgency or "Not available" }}
+                            </strong>
+
+                            {% if ticket.urgency_confidence is not none %}
+                                <span class="analysis-confidence">
+                                    {{ (
+                                        ticket.urgency_confidence * 100
+                                    )|round(1) }}% confidence
+                                </span>
+                            {% endif %}
+                        </article>
+                    </div>
+
+                    {% if ticket.sentiment_reason %}
+                        <div class="analysis-reason">
+                            <span class="analysis-result-label">
+                                AI reasoning
+                            </span>
+
+                            <p>
+                                {{ ticket.sentiment_reason }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                {% else %}
+                    <div class="analysis-empty-state">
+                        <p>
+                            Sentiment and urgency have not been analysed.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="application-card analysis-card">
+                <div class="analysis-heading">
+                    <div>
+                        <span class="section-label">
+                            Automatic prioritisation
+                        </span>
+
+                        <h2>
+                            Priority score
+                        </h2>
+
+                        <p class="section-description">
+                            Calculate priority using the ticket category,
+                            sentiment and urgency analysis.
+                        </p>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'calculate_support_ticket_priority',
+                            ticket_id=ticket.id
+                        ) }}"
+                    >
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            {% if ticket.priority_score is not none %}
+                                Recalculate priority
+                            {% else %}
+                                Calculate priority
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                {% if ticket.priority_score is not none %}
+                    <div class="ticket-priority-grid">
+                        <article class="ticket-priority-card">
+                            <span class="ticket-priority-label">
+                                Recommended priority
+                            </span>
+
+                            <strong
+                                class="ticket-priority-value ticket-priority-{{ ticket.priority|lower }}"
+                            >
+                                {{ ticket.priority }}
+                            </strong>
+                        </article>
+
+                        <article class="ticket-priority-card">
+                            <span class="ticket-priority-label">
+                                Priority score
+                            </span>
+
+                            <strong class="ticket-priority-value">
+                                {{ ticket.priority_score }}/100
+                            </strong>
+                        </article>
+                    </div>
+
+                    <div class="ticket-priority-progress">
+                        <div class="ticket-priority-track">
+                            <div
+                                class="ticket-priority-fill"
+                                data-score="{{ ticket.priority_score }}"
+                            ></div>
+                        </div>
+
+                        <div class="ticket-priority-scale">
+                            <span>0</span>
+                            <span>100</span>
+                        </div>
+                    </div>
+
+                    {% if ticket.priority_reason %}
+                        <div class="analysis-reason">
+                            <span class="analysis-result-label">
+                                Score breakdown
+                            </span>
+
+                            <p>
+                                {{ ticket.priority_reason }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                {% else %}
+                    <div class="analysis-empty-state">
+                        <p>
+                            Calculate priority after completing
+                            category, sentiment and urgency analysis.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="application-card retrieval-card">
+                <div class="analysis-heading">
+                    <div>
+                        <span class="section-label">
+                            Knowledge retrieval
+                        </span>
+
+                        <h2>
+                            Relevant support documentation
+                        </h2>
+
+                        <p class="section-description">
+                            Search the indexed knowledge base using
+                            this ticket's subject, description,
+                            product and category.
+                        </p>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'retrieve_ticket_knowledge',
+                            ticket_id=ticket.id
+                        ) }}"
+                        class="retrieval-form"
+                    >
+                        <div class="retrieval-limit-field">
+                            <label for="result_limit">
+                                Results
+                            </label>
+
+                            <select
+                                id="result_limit"
+                                name="result_limit"
+                            >
+                                <option value="2">
+                                    2
+                                </option>
+
+                                <option
+                                    value="4"
+                                    selected
+                                >
+                                    4
+                                </option>
+
+                                <option value="6">
+                                    6
+                                </option>
+                            </select>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            Retrieve knowledge
+                        </button>
+                    </form>
+                </div>
+
+                {% if retrieval_query %}
+                    <details class="retrieval-query-details">
+                        <summary>
+                            View generated search query
+                        </summary>
+
+                        <pre>{{ retrieval_query }}</pre>
+                    </details>
+                {% endif %}
+
+                {% if retrieved_chunks %}
+                    <div class="retrieval-results">
+                        {% for result in retrieved_chunks %}
+                            <article class="retrieval-result-card">
+                                <div class="retrieval-result-heading">
+                                    <div>
+                                        <span class="file-type-badge">
+                                            {{ result.file_type }}
+                                        </span>
+
+                                        <span class="retrieval-rank">
+                                            Result {{ loop.index }}
+                                        </span>
+                                    </div>
+
+                                    <span class="similarity-badge">
+                                        {{ (
+                                            result.similarity * 100
+                                        )|round(1) }}% match
+                                    </span>
+                                </div>
+
+                                <h3>
+                                    {{ result.article_title }}
+                                </h3>
+
+                                <p class="retrieval-filename">
+                                    {{ result.original_filename }}
+                                </p>
+
+                                <div class="retrieved-content">
+                                    {{ result.content }}
+                                </div>
+
+                                <div class="retrieval-result-footer">
+                                    <span>
+                                        Chunk
+                                        {{ result.chunk_index + 1 }}
+                                    </span>
+
+                                    {% if result.article_id %}
+                                        <a
+                                            href="{{ url_for(
+                                                'knowledge_article_detail',
+                                                article_id=result.article_id
+                                            ) }}"
+                                            class="table-action-link"
+                                        >
+                                            Open source article
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <div class="analysis-empty-state">
+                        <p>
+                            Retrieve knowledge to find the most
+                            relevant indexed support documentation.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="application-card response-generator-card">
+                <div class="analysis-heading">
+                    <div>
+                        <span class="section-label">
+                            Grounded AI response
+                        </span>
+
+                        <h2>
+                            Customer response
+                        </h2>
+
+                        <p class="section-description">
+                            Generate a response using the ticket
+                            and relevant knowledge-base documentation.
+                        </p>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'generate_ticket_response',
+                            ticket_id=ticket.id
+                        ) }}"
+                    >
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            {% if ticket.generated_response %}
+                                Regenerate response
+                            {% else %}
+                                Generate response
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
+
+                {% if ticket.generated_response %}
+                    <form
+                        method="POST"
+                        action="{{ url_for(
+                            'save_ticket_response_route',
+                            ticket_id=ticket.id
+                        ) }}"
+                        class="response-editor-form"
+                    >
+                        <div class="form-group">
+                            <label for="generated_response">
+                                Customer-facing response
+                            </label>
+
+                            <textarea
+                                id="generated_response"
+                                name="generated_response"
+                                rows="12"
+                                required
+                            >{{ ticket.generated_response }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="response_internal_note">
+                                Internal agent note
+                            </label>
+
+                            <textarea
+                                id="response_internal_note"
+                                name="response_internal_note"
+                                rows="4"
+                            >{{ ticket.response_internal_note or "" }}</textarea>
+                        </div>
+
+                        <div class="response-editor-footer">
+                            <div class="form-group response-status-field">
+                                <label for="response_status">
+                                    Response status
+                                </label>
+
+                                <select
+                                    id="response_status"
+                                    name="response_status"
+                                >
+                                    {% for response_status in response_statuses %}
+                                        <option
+                                            value="{{ response_status }}"
+                                            {% if ticket.response_status == response_status %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            {{ response_status }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <button
+                                type="submit"
+                                class="primary-button"
+                            >
+                                Save response
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if ticket.response_sources_list %}
+                        <div class="response-source-panel">
+                            <span class="analysis-result-label">
+                                Sources used
+                            </span>
+
+                            <div class="response-source-list">
+                                {% for source in ticket.response_sources_list %}
+                                    <a
+                                        href="{{ url_for(
+                                            'knowledge_article_detail',
+                                            article_id=source.article_id
+                                        ) }}"
+                                        class="response-source-link"
+                                    >
+                                        {{ source.title }}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="response-metadata">
+                        <span>
+                            Status:
+                            <strong>
+                                {{ ticket.response_status }}
+                            </strong>
+                        </span>
+
+                        {% if ticket.response_generated_at %}
+                            <span>
+                                Generated:
+                                {{ ticket.response_generated_at }}
+                            </span>
+                        {% endif %}
+
+                        {% if ticket.response_updated_at %}
+                            <span>
+                                Updated:
+                                {{ ticket.response_updated_at }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                {% else %}
+                    <div class="analysis-empty-state">
+                        <p>
+                            Generate a grounded response after adding
+                            relevant documentation to the knowledge base.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="application-card workflow-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Agent workflow
+                        </span>
+
+                        <h2>
+                            Assignment and status
+                        </h2>
+
+                        <p class="section-description">
+                            Assign the ticket to an agent and
+                            update its support status.
+                        </p>
+                    </div>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'update_ticket_workflow_route',
+                        ticket_id=ticket.id
+                    ) }}"
+                    class="workflow-form"
+                >
+                    <div class="form-group">
+                        <label for="assigned_agent">
+                            Assigned agent
+                        </label>
+
+                        <select
+                            id="assigned_agent"
+                            name="assigned_agent"
+                        >
+                            <option value="">
+                                Unassigned
+                            </option>
+
+                            {% for agent in agent_options %}
+                                <option
+                                    value="{{ agent }}"
+                                    {% if ticket.assigned_agent == agent %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ agent }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">
+                            Ticket status
+                        </label>
+
+                        <select
+                            id="status"
+                            name="status"
+                        >
+                            {% for ticket_status in ticket_statuses %}
+                                <option
+                                    value="{{ ticket_status }}"
+                                    {% if ticket.status == ticket_status %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ ticket_status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Update workflow
+                    </button>
+                </form>
+            </section>
+
+            <section class="application-card timeline-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Ticket history
+                        </span>
+
+                        <h2>
+                            Activity timeline
+                        </h2>
+
+                        <p class="section-description">
+                            Review ticket changes and add internal
+                            notes for other support agents.
+                        </p>
+                    </div>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'add_ticket_note_route',
+                        ticket_id=ticket.id
+                    ) }}"
+                    class="timeline-note-form"
+                >
+                    <div class="form-group timeline-note-author">
+                        <label for="created_by">
+                            Note author
+                        </label>
+
+                        <select
+                            id="created_by"
+                            name="created_by"
+                        >
+                            <option value="">
+                                Current assigned agent
+                            </option>
+
+                            {% for agent in agent_options %}
+                                <option
+                                    value="{{ agent }}"
+                                    {% if ticket.assigned_agent == agent %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ agent }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group timeline-note-content">
+                        <label for="note">
+                            Internal note
+                        </label>
+
+                        <textarea
+                            id="note"
+                            name="note"
+                            rows="4"
+                            maxlength="2000"
+                            placeholder="Add an internal update, follow-up or handover note"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Add note
+                    </button>
+                </form>
+
+                {% if ticket_events %}
+                    <div class="ticket-timeline">
+                        {% for event in ticket_events %}
+                            <article
+                                class="timeline-event timeline-event-{{ event.event_type }}"
+                            >
+                                <div class="timeline-marker">
+                                    <span></span>
+                                </div>
+
+                                <div class="timeline-event-content">
+                                    <div class="timeline-event-heading">
+                                        <div>
+                                            <h3>
+                                                {{ event.event_title }}
+                                            </h3>
+
+                                            <span class="timeline-event-author">
+                                                {{ event.created_by }}
+                                            </span>
+                                        </div>
+
+                                        <time>
+                                            {{ event.created_at }}
+                                        </time>
+                                    </div>
+
+                                    {% if event.event_description %}
+                                        <p>
+                                            {{ event.event_description }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+
+                {% else %}
+                    <div class="analysis-empty-state">
+                        <p>
+                            No ticket activity has been recorded yet.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+        {% else %}
+            <section class="application-card">
+                <div class="empty-state">
+                    <div class="placeholder-icon">
+                        !
+                    </div>
+
+                    <h1>
+                        Page not found
+                    </h1>
+
+                    <p>
+                        {{ error_message or
+                           "The requested ticket or page could not be found." }}
+                    </p>
+
+                    <a
+                        href="{{ url_for('ticket_dashboard') }}"
+                        class="primary-button"
+                    >
+                        Return to tickets
+                    </a>
+                </div>
+            </section>
+        {% endif %}
+    </main>
+
+    <footer class="page-footer">
+        <p>
+            AI Customer Support Ticket Copilot
+        </p>
+    </footer>
+
+    <script>
+        document.querySelectorAll(
+            ".ticket-priority-fill"
+        ).forEach(function (scoreBar) {
+            const rawScore = Number(
+                scoreBar.dataset.score || 0
+            );
+
+            const safeScore = Math.max(
+                0,
+                Math.min(rawScore, 100)
+            );
+
+            scoreBar.style.width = safeScore + "%";
+        });
+    </script>
+</body>
+</html>

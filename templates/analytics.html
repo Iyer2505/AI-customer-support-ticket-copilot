@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Analytics | Support Copilot
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="top-navigation">
+        <div class="navigation-container">
+            <a
+                href="{{ url_for('home') }}"
+                class="brand"
+            >
+                Support Copilot
+            </a>
+
+            <nav class="navigation-links">
+                <a href="{{ url_for('home') }}">
+                    New Ticket
+                </a>
+
+                <a href="{{ url_for('ticket_dashboard') }}">
+                    Tickets
+                </a>
+
+                <a href="{{ url_for('knowledge_base') }}">
+                    Knowledge Base
+                </a>
+
+                <a
+                    href="{{ url_for('analytics_dashboard') }}"
+                    class="active"
+                >
+                    Analytics
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <section class="dashboard-header">
+            <div>
+                <span class="section-label">
+                    Step 16
+                </span>
+
+                <h1>
+                    Support analytics
+                </h1>
+
+                <p>
+                    Review ticket volumes, priorities,
+                    categories and agent workloads.
+                </p>
+            </div>
+        </section>
+
+        <section class="statistics-grid analytics-statistics-grid">
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Total tickets
+                </span>
+
+                <strong>
+                    {{ summary.total_tickets }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Active tickets
+                </span>
+
+                <strong>
+                    {{ summary.active_tickets }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Resolved tickets
+                </span>
+
+                <strong>
+                    {{ summary.resolved_tickets }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    High priority
+                </span>
+
+                <strong>
+                    {{ summary.high_priority_tickets }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Approved responses
+                </span>
+
+                <strong>
+                    {{ summary.approved_responses }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Average priority score
+                </span>
+
+                <strong>
+                    {{ summary.average_priority_score }}
+                </strong>
+            </article>
+        </section>
+
+        <section class="analytics-layout">
+            <article class="application-card analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Recent demand
+                        </span>
+
+                        <h2>
+                            Tickets created in 14 days
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="daily-chart">
+                    {% for item in daily_counts %}
+                        <div class="daily-chart-column">
+                            <span class="daily-chart-value">
+                                {{ item.count }}
+                            </span>
+
+                            <div class="daily-chart-track">
+                                <div
+                                    class="daily-chart-bar"
+                                    data-value="{{ item.count }}"
+                                    data-maximum="{{ maximum_daily_count }}"
+                                ></div>
+                            </div>
+
+                            <span class="daily-chart-date">
+                                {{ item.date[5:] }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="application-card analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Workflow
+                        </span>
+
+                        <h2>
+                            Tickets by status
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="analytics-bar-list">
+                    {% for item in status_counts %}
+                        <div class="analytics-bar-row">
+                            <div class="analytics-bar-heading">
+                                <span>
+                                    {{ item.label }}
+                                </span>
+
+                                <strong>
+                                    {{ item.count }}
+                                </strong>
+                            </div>
+
+                            <div class="analytics-bar-track">
+                                <div
+                                    class="analytics-bar-fill"
+                                    data-value="{{ item.count }}"
+                                    data-maximum="{{ maximum_status_count }}"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="application-card analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Risk
+                        </span>
+
+                        <h2>
+                            Tickets by priority
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="analytics-bar-list">
+                    {% for item in priority_counts %}
+                        <div class="analytics-bar-row">
+                            <div class="analytics-bar-heading">
+                                <span>
+                                    {{ item.label }}
+                                </span>
+
+                                <strong>
+                                    {{ item.count }}
+                                </strong>
+                            </div>
+
+                            <div class="analytics-bar-track">
+                                <div
+                                    class="analytics-bar-fill"
+                                    data-value="{{ item.count }}"
+                                    data-maximum="{{ maximum_priority_count }}"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="application-card analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Request types
+                        </span>
+
+                        <h2>
+                            Tickets by category
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="analytics-bar-list">
+                    {% for item in category_counts %}
+                        <div class="analytics-bar-row">
+                            <div class="analytics-bar-heading">
+                                <span>
+                                    {{ item.label }}
+                                </span>
+
+                                <strong>
+                                    {{ item.count }}
+                                </strong>
+                            </div>
+
+                            <div class="analytics-bar-track">
+                                <div
+                                    class="analytics-bar-fill"
+                                    data-value="{{ item.count }}"
+                                    data-maximum="{{ maximum_category_count }}"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+
+            <article class="application-card analytics-card">
+                <div class="card-heading">
+                    <div>
+                        <span class="section-label">
+                            Product demand
+                        </span>
+
+                        <h2>
+                            Tickets by product
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="analytics-bar-list">
+                    {% for item in product_counts %}
+                        <div class="analytics-bar-row">
+                            <div class="analytics-bar-heading">
+                                <span>
+                                    {{ item.label }}
+                                </span>
+
+                                <strong>
+                                    {{ item.count }}
+                                </strong>
+                            </div>
+
+                            <div class="analytics-bar-track">
+                                <div
+                                    class="analytics-bar-fill"
+                                    data-value="{{ item.count }}"
+                                    data-maximum="{{ maximum_product_count }}"
+                                ></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </article>
+        </section>
+
+        <section class="application-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        Team workload
+                    </span>
+
+                    <h2>
+                        Agent performance
+                    </h2>
+                </div>
+            </div>
+
+            <div class="ticket-table-wrapper">
+                <table class="ticket-table">
+                    <thead>
+                        <tr>
+                            <th>Agent</th>
+                            <th>Total tickets</th>
+                            <th>Active</th>
+                            <th>Completed</th>
+                            <th>Completion rate</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for agent in agent_performance %}
+                            <tr>
+                                <td>
+                                    <strong>
+                                        {{ agent.agent }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {{ agent.total }}
+                                </td>
+
+                                <td>
+                                    {{ agent.active }}
+                                </td>
+
+                                <td>
+                                    {{ agent.completed }}
+                                </td>
+
+                                <td>
+                                    {% if agent.total %}
+                                        {{ (
+                                            agent.completed
+                                            / agent.total
+                                            * 100
+                                        )|round(1) }}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        <p>
+            AI Customer Support Ticket Copilot
+        </p>
+    </footer>
+
+    <script>
+        document.querySelectorAll(
+            ".analytics-bar-fill"
+        ).forEach(function (bar) {
+            const value = Number(
+                bar.dataset.value || 0
+            );
+
+            const maximum = Math.max(
+                Number(bar.dataset.maximum || 1),
+                1
+            );
+
+            bar.style.width = (
+                Math.min(
+                    value / maximum * 100,
+                    100
+                )
+                + "%"
+            );
+        });
+
+        document.querySelectorAll(
+            ".daily-chart-bar"
+        ).forEach(function (bar) {
+            const value = Number(
+                bar.dataset.value || 0
+            );
+
+            const maximum = Math.max(
+                Number(bar.dataset.maximum || 1),
+                1
+            );
+
+            bar.style.height = (
+                Math.max(
+                    value / maximum * 100,
+                    value > 0 ? 8 : 0
+                )
+                + "%"
+            );
+        });
+    </script>
+</body>
+</html>

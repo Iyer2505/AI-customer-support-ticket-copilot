@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Tickets | Support Copilot
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="top-navigation">
+        <div class="navigation-container">
+            <a
+                href="{{ url_for('home') }}"
+                class="brand"
+            >
+                Support Copilot
+            </a>
+
+            <nav class="navigation-links">
+                <a href="{{ url_for('home') }}">
+                    New Ticket
+                </a>
+
+                <a
+                    href="{{ url_for('ticket_dashboard') }}"
+                    class="active"
+                >
+                    Tickets
+                </a>
+
+                <a href="{{ url_for('knowledge_base') }}">
+                    Knowledge Base
+                </a>
+
+                <a href="{{ url_for('analytics_dashboard') }}">
+                    Analytics
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div
+                        class="alert {% if category == 'success' %}success-alert{% else %}error-alert{% endif %}"
+                    >
+                        <strong>
+                            {% if category == "success" %}
+                                Success
+                            {% else %}
+                                Error
+                            {% endif %}
+                        </strong>
+
+                        <span>
+                            {{ message }}
+                        </span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-header">
+            <div>
+                <span class="section-label">
+                    Support operations
+                </span>
+
+                <h1>
+                    Ticket dashboard
+                </h1>
+
+                <p>
+                    Search, filter, prioritise and export
+                    customer support requests.
+                </p>
+            </div>
+
+            <div class="dashboard-header-actions">
+                <a
+                    href="{{ url_for(
+                        'export_tickets_csv',
+                        query=filters.query,
+                        status=filters.status,
+                        priority=filters.priority,
+                        category=filters.category,
+                        assigned_agent=filters.assigned_agent,
+                        sort_by=filters.sort_by
+                    ) }}"
+                    class="secondary-link-button"
+                >
+                    Export CSV
+                </a>
+
+                <a
+                    href="{{ url_for('home') }}"
+                    class="primary-button"
+                >
+                    Create ticket
+                </a>
+            </div>
+        </section>
+
+        <section class="statistics-grid ticket-statistics-grid">
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Matching tickets
+                </span>
+
+                <strong>
+                    {{ statistics.total }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Open
+                </span>
+
+                <strong>
+                    {{ statistics.open }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Active
+                </span>
+
+                <strong>
+                    {{ statistics.active }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    High priority
+                </span>
+
+                <strong>
+                    {{ statistics.high_priority }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Resolved
+                </span>
+
+                <strong>
+                    {{ statistics.resolved }}
+                </strong>
+            </article>
+        </section>
+
+        <section class="application-card ticket-filter-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        Ticket search
+                    </span>
+
+                    <h2>
+                        Search and filters
+                    </h2>
+
+                    <p class="section-description">
+                        Search customer and ticket information,
+                        combine filters and control result sorting.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                method="GET"
+                action="{{ url_for('ticket_dashboard') }}"
+                class="ticket-filter-form"
+            >
+                <div class="form-group ticket-search-field">
+                    <label for="query">
+                        Search
+                    </label>
+
+                    <input
+                        type="search"
+                        id="query"
+                        name="query"
+                        value="{{ filters.query }}"
+                        placeholder="Ticket number, customer, email or issue"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="status">
+                        Status
+                    </label>
+
+                    <select
+                        id="status"
+                        name="status"
+                    >
+                        <option value="">
+                            All statuses
+                        </option>
+
+                        {% for status in ticket_statuses %}
+                            <option
+                                value="{{ status }}"
+                                {% if filters.status == status %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="priority">
+                        Priority
+                    </label>
+
+                    <select
+                        id="priority"
+                        name="priority"
+                    >
+                        <option value="">
+                            All priorities
+                        </option>
+
+                        {% for priority in priority_options %}
+                            <option
+                                value="{{ priority }}"
+                                {% if filters.priority == priority %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ priority }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">
+                        Category
+                    </label>
+
+                    <select
+                        id="category"
+                        name="category"
+                    >
+                        <option value="">
+                            All categories
+                        </option>
+
+                        {% for category in category_options %}
+                            <option
+                                value="{{ category }}"
+                                {% if filters.category == category %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ category }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="assigned_agent">
+                        Agent
+                    </label>
+
+                    <select
+                        id="assigned_agent"
+                        name="assigned_agent"
+                    >
+                        <option value="">
+                            All agents
+                        </option>
+
+                        <option
+                            value="Unassigned"
+                            {% if filters.assigned_agent == "Unassigned" %}
+                                selected
+                            {% endif %}
+                        >
+                            Unassigned
+                        </option>
+
+                        {% for agent in agent_options %}
+                            <option
+                                value="{{ agent }}"
+                                {% if filters.assigned_agent == agent %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ agent }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sort_by">
+                        Sort
+                    </label>
+
+                    <select
+                        id="sort_by"
+                        name="sort_by"
+                    >
+                        {% for option in sort_options %}
+                            <option
+                                value="{{ option.value }}"
+                                {% if filters.sort_by == option.value %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ option.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ticket-filter-actions">
+                    <button
+                        type="submit"
+                        class="primary-button"
+                    >
+                        Apply filters
+                    </button>
+
+                    <a
+                        href="{{ url_for('ticket_dashboard') }}"
+                        class="secondary-link-button"
+                    >
+                        Clear
+                    </a>
+                </div>
+            </form>
+        </section>
+
+        <section class="application-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        Customer requests
+                    </span>
+
+                    <h2>
+                        Support tickets
+                    </h2>
+
+                    <p class="section-description">
+                        Open a ticket to review its analysis,
+                        generated response and timeline.
+                    </p>
+                </div>
+
+                <span class="form-status-badge">
+                    {{ tickets|length }} result(s)
+                </span>
+            </div>
+
+            {% if tickets %}
+                <div class="ticket-table-wrapper">
+                    <table class="ticket-table">
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Agent</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Response</th>
+                                <th>Created</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for ticket in tickets %}
+                                <tr>
+                                    <td>
+                                        <strong>
+                                            #{{ ticket.id }}
+                                        </strong>
+
+                                        <span class="ticket-table-subject">
+                                            {{ ticket.subject }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ ticket.customer_name }}
+                                        </strong>
+
+                                        <span class="table-secondary-text">
+                                            {{ ticket.customer_email }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {{ ticket.product }}
+                                    </td>
+
+                                    <td>
+                                        {{ ticket.category or "Unclassified" }}
+                                    </td>
+
+                                    <td>
+                                        {{ ticket.assigned_agent or "Unassigned" }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge">
+                                            {{ ticket.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="priority-badge priority-{{ ticket.priority|lower }}"
+                                        >
+                                            {{ ticket.priority }}
+                                        </span>
+
+                                        {% if ticket.priority_score is not none %}
+                                            <span class="table-secondary-text">
+                                                {{ ticket.priority_score }}/100
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if ticket.response_status == "Approved" %}
+                                            <span class="indexed-badge">
+                                                Approved
+                                            </span>
+
+                                        {% elif ticket.response_status == "Draft" %}
+                                            <span class="not-indexed-badge">
+                                                Draft
+                                            </span>
+
+                                        {% else %}
+                                            <span class="table-secondary-text">
+                                                Not generated
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {{ ticket.created_at }}
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="{{ url_for(
+                                                'ticket_detail',
+                                                ticket_id=ticket.id
+                                            ) }}"
+                                            class="table-action-link"
+                                        >
+                                            Open
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% else %}
+                <div class="empty-state">
+                    <div class="placeholder-icon">
+                        ⌕
+                    </div>
+
+                    <h3>
+                        No matching tickets
+                    </h3>
+
+                    <p>
+                        Change or clear the filters to
+                        display more support tickets.
+                    </p>
+
+                    <a
+                        href="{{ url_for('ticket_dashboard') }}"
+                        class="primary-button"
+                    >
+                        Clear filters
+                    </a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="application-card api-information-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        REST API
+                    </span>
+
+                    <h2>
+                        Application endpoints
+                    </h2>
+
+                    <p class="section-description">
+                        JSON endpoints are available for
+                        integrations and automated clients.
+                    </p>
+                </div>
+            </div>
+
+            <div class="api-endpoint-grid">
+                <a
+                    href="{{ url_for('api_health') }}"
+                    class="api-endpoint-card"
+                >
+                    <span class="api-method-badge">
+                        GET
+                    </span>
+
+                    <code>
+                        /api/health
+                    </code>
+                </a>
+
+                <a
+                    href="{{ url_for('api_get_tickets') }}"
+                    class="api-endpoint-card"
+                >
+                    <span class="api-method-badge">
+                        GET
+                    </span>
+
+                    <code>
+                        /api/tickets
+                    </code>
+                </a>
+
+                <a
+                    href="{{ url_for('api_analytics') }}"
+                    class="api-endpoint-card"
+                >
+                    <span class="api-method-badge">
+                        GET
+                    </span>
+
+                    <code>
+                        /api/analytics
+                    </code>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        <p>
+            AI Customer Support Ticket Copilot
+        </p>
+    </footer>
+</body>
+</html>

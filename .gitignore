@@ -1,0 +1,14 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+support_copilot.db
+knowledge_uploads/
+chroma_db/
+
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Knowledge Base | Support Copilot
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body>
+    <header class="top-navigation">
+        <div class="navigation-container">
+            <a
+                href="{{ url_for('home') }}"
+                class="brand"
+            >
+                Support Copilot
+            </a>
+
+            <nav class="navigation-links">
+                <a href="{{ url_for('home') }}">
+                    New Ticket
+                </a>
+
+                <a href="{{ url_for('ticket_dashboard') }}">
+                    Tickets
+                </a>
+
+                <a
+                    href="{{ url_for('knowledge_base') }}"
+                    class="active"
+                >
+                    Knowledge Base
+                </a>
+
+                <a href="#">
+                    Analytics
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div
+                        class="alert {% if category == 'success' %}success-alert{% else %}error-alert{% endif %}"
+                    >
+                        <strong>
+                            {% if category == "success" %}
+                                Success
+                            {% else %}
+                                Error
+                            {% endif %}
+                        </strong>
+
+                        <span>
+                            {{ message }}
+                        </span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="dashboard-header">
+            <div>
+                <span class="section-label">
+                    Support knowledge
+                </span>
+
+                <h1>
+                    Knowledge base
+                </h1>
+
+                <p>
+                    Upload support policies, troubleshooting
+                    guides and product documentation for use
+                    in grounded AI responses.
+                </p>
+            </div>
+        </section>
+
+        <section class="statistics-grid knowledge-statistics">
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Documents
+                </span>
+
+                <strong>
+                    {{ articles|length }}
+                </strong>
+            </article>
+
+            <article class="statistic-card">
+                <span class="statistic-label">
+                    Extracted words
+                </span>
+
+                <strong>
+                    {{ total_words }}
+                </strong>
+            </article>
+        </section>
+
+        <section class="application-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        Add documentation
+                    </span>
+
+                    <h2>
+                        Upload knowledge article
+                    </h2>
+
+                    <p class="section-description">
+                        Supported formats: TXT, Markdown,
+                        PDF and DOCX. Maximum size: 10 MB.
+                    </p>
+                </div>
+            </div>
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                class="knowledge-upload-form"
+            >
+                <div class="form-group">
+                    <label for="knowledge_file">
+                        Knowledge-base document
+                    </label>
+
+                    <input
+                        type="file"
+                        id="knowledge_file"
+                        name="knowledge_file"
+                        accept=".txt,.md,.pdf,.docx"
+                        required
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                >
+                    Upload document
+                </button>
+            </form>
+        </section>
+
+        <section class="application-card">
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">
+                        Stored documentation
+                    </span>
+
+                    <h2>
+                        Knowledge articles
+                    </h2>
+                </div>
+
+                <span class="form-status-badge">
+                    {{ articles|length }} article(s)
+                </span>
+            </div>
+
+            {% if articles %}
+                <div class="knowledge-article-grid">
+                    {% for article in articles %}
+                        <article class="knowledge-article-card">
+                            <div class="knowledge-card-heading">
+                                <span class="file-type-badge">
+                                    {{ article.file_type }}
+                                </span>
+
+                                <span class="table-secondary-text">
+                                    #{{ article.id }}
+                                </span>
+                            </div>
+
+                            <h3>
+                                {{ article.title }}
+                            </h3>
+
+                            <p>
+                                {{ article.original_filename }}
+                            </p>
+
+                            <div class="knowledge-card-meta">
+                                <span>
+                                    {{ article.word_count }} words
+                                </span>
+
+                                <span>
+                                    {{ article.created_at }}
+                                </span>
+                            </div>
+
+                            <div class="knowledge-card-actions">
+                                <a
+                                    href="{{ url_for(
+                                        'knowledge_article_detail',
+                                        article_id=article.id
+                                    ) }}"
+                                    class="secondary-link-button"
+                                >
+                                    Open article
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'remove_knowledge_article',
+                                        article_id=article.id
+                                    ) }}"
+                                    onsubmit="return confirm('Delete this knowledge article?');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="danger-button"
+                                    >
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+                <div class="empty-state">
+                    <div class="placeholder-icon">
+                        ✦
+                    </div>
+
+                    <h3>
+                        No knowledge articles yet
+                    </h3>
+
+                    <p>
+                        Upload your first support document
+                        to begin building the knowledge base.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        <p>
+            AI Customer Support Ticket Copilot
+        </p>
+    </footer>
+</body>
+</html>
